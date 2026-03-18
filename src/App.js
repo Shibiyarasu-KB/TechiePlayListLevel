@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import StarField from './components/StarField';
 import OrbitCanvas from './components/OrbitCanvas';
 import VideoCard from './components/VideoCard';
@@ -142,6 +143,7 @@ export default function App() {
           </>
         )}
       </div>
+      <Analytics />
     </div>
   );
 }
