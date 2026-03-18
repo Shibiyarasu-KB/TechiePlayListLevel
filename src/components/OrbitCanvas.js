@@ -36,34 +36,24 @@ export default function OrbitCanvas({ todayVideos, allVideos, onNodeClick, onCen
     ctx.fillStyle = nb;
     ctx.beginPath(); ctx.arc(CX, CY, 310, 0, Math.PI * 2); ctx.fill();
 
-    // Orbit ring
-    if (todayVideos.length > 0) {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(74,127,255,0.18)';
-      ctx.lineWidth = 0.8;
-      ctx.setLineDash([3, 9]);
-      ctx.beginPath(); ctx.arc(CX, CY, OR, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
-    }
-
-    // Video nodes
+    // Planetary Video Orbits
     if (todayVideos.length > 0) {
       const positions = [];
       todayVideos.forEach((v, i) => {
-        const ang = base + (i / todayVideos.length) * Math.PI * 2;
-        const nx = CX + Math.cos(ang) * OR;
-        const ny = CY + Math.sin(ang) * OR;
-        positions.push({ nx, ny, videoId: v.videoId });
+        // Calculate a unique planetary orbit radius for each video
+        // Keeps orbits safely between the 110px center hub and the 190px text-clipping boundary
+        const planetOR = todayVideos.length === 1 
+          ? 160 
+          : 125 + (i / (todayVideos.length - 1)) * 65;
+          
+        // Real gravity speeds: Outer planets orbit slower, inner planets orbit much faster!
+        const speedMult = 1 + (todayVideos.length - i) * 0.6;
+        const ang = (base * speedMult) + (i * 2.4); // stagger starting positions
 
-        // Thread line
-        const dx = nx - CX, dy = ny - CY, dist = Math.sqrt(dx * dx + dy * dy);
-        const ex = CX + (dx / dist) * RR, ey = CY + (dy / dist) * RR;
-        ctx.save();
-        ctx.strokeStyle = 'rgba(74,127,255,0.15)';
-        ctx.lineWidth = 0.5;
-        ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(nx, ny); ctx.stroke();
-        ctx.restore();
+        // 2. Calculate node position on its unique ring
+        const nx = CX + Math.cos(ang) * planetOR;
+        const ny = CY + Math.sin(ang) * planetOR;
+        positions.push({ nx, ny, videoId: v.videoId });
 
         // Node glow
         const g = ctx.createRadialGradient(nx, ny, 0, nx, ny, 30);
